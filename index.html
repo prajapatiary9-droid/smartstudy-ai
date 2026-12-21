@@ -7,52 +7,56 @@
 <meta name="theme-color" content="#6759e8">
 <title>SmartStudy AI — All-in-One Tools</title>
 <style>
-:root{--bg:#f6f7fc;--card:#fff;--text:#202238;--muted:#777b91;--primary:#6759e8;--border:#e8e9f1;--soft:#f0efff}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
-header{background:linear-gradient(120deg,#5548d9,#8876f4);color:white;padding:28px 5%;text-align:center}
-header h1{margin:0;font-size:clamp(25px,5vw,38px)}
-header p{margin:7px 0 0;color:#eee}
-.top{max-width:1440px;margin:20px auto;padding:0 16px;display:flex;gap:10px;flex-wrap:wrap}
-input,textarea,select{font:inherit;width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);outline:none}
-input:focus,textarea:focus,select:focus{border-color:var(--primary)}
-.search{flex:1;min-width:190px}
-button{border:0;border-radius:10px;padding:11px 16px;background:var(--primary);color:white;font-weight:600;cursor:pointer;font-size:14px}
-button:hover{filter:brightness(.94)}
+:root{color-scheme:light;--bg:#f5f7ff;--card:#fff;--text:#20243a;--muted:#70758c;--primary:#5b55df;--border:#e6e9f2;--soft:#efefff;--shadow:0 12px 34px rgba(36,42,90,.07)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111321;--card:#1b1f33;--text:#f4f5ff;--muted:#aeb3ca;--primary:#9188ff;--border:#30364e;--soft:#292747;--shadow:0 12px 34px rgba(0,0,0,.2)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.55;min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{border:0;border-radius:11px;padding:11px 16px;background:var(--primary);color:white;font-weight:700;cursor:pointer;transition:transform .16s,filter .16s}
+button:hover{filter:brightness(1.07);transform:translateY(-1px)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #928aff;outline-offset:2px}
 .secondary{background:var(--soft);color:var(--primary)}
-main{max-width:1440px;margin:0 auto;padding:0 24px 45px}
-.section-title{font-size:21px;margin:24px 0 13px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;min-width:0}
-.card h3{margin:0 0 5px;font-size:17px}
-.card p{color:var(--muted);font-size:13px;margin:0 0 14px}
-.tool{display:none}
-.tool.active{display:block}
-.tool-area{max-width:760px;margin:25px auto}
-.tool-area .card{padding:22px}
-.field{margin:12px 0}
-.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
-.result{margin-top:13px;padding:12px;background:#f1f0ff;border-radius:10px;overflow-wrap:anywhere;white-space:pre-wrap}
-.hidden{display:none}
-.back{margin-bottom:15px}
-footer{text-align:center;color:var(--muted);font-size:13px;padding:25px}
-#qrImage{display:block;max-width:220px;margin:15px auto}
-small{color:var(--muted)}
-@media(min-width:1200px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:460px){.grid{grid-template-columns:1fr}.card{padding:16px}header{padding:24px 14px}}
+header{background:linear-gradient(125deg,#4139b8,#6258df 55%,#9185ff);color:white;text-align:center;padding:48px 20px 55px;position:relative;overflow:hidden}
+header h1{font-size:clamp(30px,5vw,46px);letter-spacing:-1.5px;margin:0;font-weight:850}
+header p{margin:9px 0 0;color:#eeedff;font-size:clamp(14px,2vw,17px)}
+header .hero-note{display:inline-block;margin-top:17px;padding:7px 12px;border:1px solid #ffffff55;border-radius:99px;background:#ffffff18;font-size:12px}
+.top{max-width:1440px;margin:-22px auto 25px;padding:0 22px;position:relative;z-index:2;display:flex;gap:12px}
+.search{flex:1;min-width:180px;box-shadow:var(--shadow)}
+input,textarea,select{width:100%;padding:12px 13px;border:1px solid var(--border);border-radius:11px;background:var(--card);color:var(--text);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px #7770e51c}
+main{max-width:1440px;margin:auto;padding:0 24px 50px}
+.section-title{font-size:clamp(21px,3vw,26px);letter-spacing:-.5px;margin:27px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:17px;padding:19px;min-width:0;box-shadow:var(--shadow)}
+.tool-card{min-height:180px;display:flex;flex-direction:column;transition:transform .18s,border-color .18s}
+.tool-card:hover{transform:translateY(-3px);border-color:var(--primary)}
+.tool-card h3{margin:0 0 5px;font-size:16px}.tool-card p{color:var(--muted);font-size:13px;margin:0 0 17px;flex:1}
+.tool-card button{align-self:flex-start}.tool{display:none}.tool.active{display:block}
+.tool-area{max-width:790px;margin:20px auto}.tool-area .card{padding:clamp(19px,4vw,30px)}
+.tool h2{margin:0 0 8px;font-size:clamp(21px,3vw,27px)}.field{margin:15px 0}
+.field label{display:block;font-size:13px;font-weight:750;margin-bottom:7px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.result{margin-top:15px;padding:14px 15px;background:var(--soft);color:var(--text);border:1px solid var(--border);border-radius:12px;overflow-wrap:anywhere;white-space:pre-wrap;min-height:48px}
+.hidden{display:none!important}.back{margin-bottom:16px}
+footer{border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:13px;padding:25px 16px}
+#qrImage{display:block;max-width:240px;width:100%;height:auto;margin:15px auto;border-radius:12px;background:white;padding:8px}
+small{color:var(--muted);font-size:12px}
+@media(min-width:1600px){main,.top{max-width:1560px}.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){header{padding:38px 16px 46px}.top{padding:0 15px;gap:8px}main{padding:0 15px 38px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.tool-card{min-height:170px;padding:15px}}
+@media(max-width:440px){.grid{grid-template-columns:1fr}.tool-card{min-height:0}.top{flex-wrap:wrap}.search{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header>
 <h1>SmartStudy AI</h1>
-<p>Simple, useful tools for students and everyday work.</p>
+<p>Your everyday workspace for quick, useful tools.</p><span class="hero-note">12 free tools · No sign-up required · Simple and fast</span>
 </header>
 
 <div class="top">
 <input class="search" id="search" placeholder="Search tools..." oninput="filterTools()">
-<button class="secondary" onclick="toggleTheme()">Change Theme</button>
+<button class="secondary" id="themeButton" onclick="toggleTheme()">☾ Dark mode</button>
 </div>
 
 <main>
@@ -176,7 +180,7 @@ small{color:var(--muted)}
 </div>
 </main>
 
-<footer>SmartStudy AI · Useful tools, made simple.</footer>
+<footer>© <span id="year"></span> SmartStudy AI · Helpful tools, thoughtfully made.<br><small>Some tools use browser features or external services. Avoid entering sensitive information.</small></footer>
 
 <script>
 function openTool(id){
@@ -340,6 +344,15 @@ function speakText(){
 function stopSpeech(){
  if('speechSynthesis' in window)speechSynthesis.cancel();
 }
+function applyTheme(theme){
+ const root=document.documentElement;
+ root.dataset.theme=theme;
+ const button=document.getElementById('themeButton');
+ if(button)button.textContent=theme==='dark'?'☀ Light mode':'☾ Dark mode';
+ try{localStorage.setItem('smartstudy-theme',theme);}catch(e){}
+}
+function toggleTheme(){applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');}
+function loadTheme(){let saved='light';try{saved=localStorage.getItem('smartstudy-theme')||'light';}catch(e){}applyTheme(saved==='dark'?'dark':'light');}
 function toggleTheme(){
  const root=document.documentElement;
  const dark=root.dataset.theme!=='dark';
@@ -360,6 +373,8 @@ function toggleTheme(){
   root.style.setProperty('--soft','#f0efff');
  }
 }
+document.getElementById("year").textContent=new Date().getFullYear();
+loadTheme();
 </script>
 </body>
 </html>
