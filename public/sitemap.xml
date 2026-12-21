@@ -1,8 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://broken-resonance-6f05.prajapatiary9.workers.dev/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
+  <url><loc>https://nexora.prajapatiary9.workers.dev/ </loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://nexora.prajapatiary9.workers.dev/background-remover/ </loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://nexora.prajapatiary9.workers.dev/media-converter/ </loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://nexora.prajapatiary9.workers.dev/converters/ </loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://nexora.prajapatiary9.workers.dev/focus-timer/ </loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://nexora.prajapatiary9.workers.dev/image-compressor/ </loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://nexora.prajapatiary9.workers.dev/qr-generator/ </loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://nexora.prajapatiary9.workers.dev/word-counter/ </loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://nexora.prajapatiary9.workers.dev/text-case/ </loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://nexora.prajapatiary9.workers.dev/calculator/ </loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://nexora.prajapatiary9.workers.dev/unit-converter/ </loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://nexora.prajapatiary9.workers.dev/password-generator/ </loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://nexora.prajapatiary9.workers.dev/text-to-speech/ </loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://nexora.prajapatiary9.workers.dev/quick-notes/ </loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://nexora.prajapatiary9.workers.dev/pdf-tools/ </loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
 </urlset>
