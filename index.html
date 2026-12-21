@@ -198,7 +198,7 @@ function filterTools(){
  });
 }
 function show(id,msg){document.getElementById(id).textContent=msg;}
-function number(id){return Number(document.getElementById(id).value);}
+function number(id){const value=document.getElementById(id).value.trim();return value===''?NaN:Number(value);}
 function calculate(){
  const s=document.getElementById('calcInput').value.trim();
  if(!s){show('calcResult','Please enter a calculation.');return;}
