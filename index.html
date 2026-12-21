@@ -13,14 +13,14 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica
 header{background:linear-gradient(120deg,#5548d9,#8876f4);color:white;padding:28px 5%;text-align:center}
 header h1{margin:0;font-size:clamp(25px,5vw,38px)}
 header p{margin:7px 0 0;color:#eee}
-.top{max-width:1100px;margin:20px auto;padding:0 16px;display:flex;gap:10px;flex-wrap:wrap}
-input,textarea,select{font:inherit;width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;background:white;color:#222;outline:none}
+.top{max-width:1440px;margin:20px auto;padding:0 16px;display:flex;gap:10px;flex-wrap:wrap}
+input,textarea,select{font:inherit;width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);outline:none}
 input:focus,textarea:focus,select:focus{border-color:var(--primary)}
 .search{flex:1;min-width:190px}
 button{border:0;border-radius:10px;padding:11px 16px;background:var(--primary);color:white;font-weight:600;cursor:pointer;font-size:14px}
 button:hover{filter:brightness(.94)}
 .secondary{background:var(--soft);color:var(--primary)}
-main{max-width:1100px;margin:0 auto;padding:0 16px 45px}
+main{max-width:1440px;margin:0 auto;padding:0 24px 45px}
 .section-title{font-size:21px;margin:24px 0 13px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;min-width:0}
@@ -39,6 +39,7 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 45px}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:25px}
 #qrImage{display:block;max-width:220px;margin:15px auto}
 small{color:var(--muted)}
+@media(min-width:1200px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:460px){.grid{grid-template-columns:1fr}.card{padding:16px}header{padding:24px 14px}}
 </style>
@@ -256,13 +257,16 @@ function makeQR(){
  const img=document.createElement('img');
  img.id='qrImage';
  img.alt='Generated QR code';
+ img.onerror=()=>show('qrOutput','Could not load the QR code. Check your internet connection and try again.');
  img.src='https://api.qrserver.com/v1/create-qr-code/?size=250x250&data='+encodeURIComponent(value);
  const out=document.getElementById('qrOutput');
  out.replaceChildren(img);
 }
+let compressedImageUrl=null;
 function compressImage(){
  const file=document.getElementById('imageFile').files[0];
  if(!file){show('imageResult','Please select an image first.');return;}
+ if(!file.type.startsWith('image/')){show('imageResult','Please choose a valid image file.');return;}
  const quality=Number(document.getElementById('imageQuality').value);
  const reader=new FileReader();
  reader.onload=()=>{
@@ -276,7 +280,9 @@ function compressImage(){
    ctx.drawImage(img,0,0,canvas.width,canvas.height);
    canvas.toBlob(blob=>{
     if(!blob){show('imageResult','Could not compress this image.');return;}
-    const url=URL.createObjectURL(blob);
+    if(compressedImageUrl)URL.revokeObjectURL(compressedImageUrl);
+    compressedImageUrl=URL.createObjectURL(blob);
+    const url=compressedImageUrl;
     const link=document.createElement('a');
     link.href=url;
     link.download='compressed-image.jpg';
@@ -313,15 +319,16 @@ function makePassword(){
  for(let i=0;i<len;i++)pass+=chars[random[i]%chars.length];
  show('passwordResult',pass);
 }
-function copyText(id){
- const el=document.getElementById(id);
- if(!el.value){return;}
- if(navigator.clipboard)navigator.clipboard.writeText(el.value).catch(()=>{});
+async function copyValue(value){
+ if(!value.trim()){alert('There is no text to copy.');return;}
+ try{
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);}
+  else{const area=document.createElement('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('Copy failed');}
+  alert('Copied successfully.');
+ }catch(e){alert('Copy failed. Please select and copy the text manually.');}
 }
-function copyResult(id){
- const value=document.getElementById(id).textContent;
- if(navigator.clipboard)navigator.clipboard.writeText(value).catch(()=>{});
-}
+function copyText(id){copyValue(document.getElementById(id).value);}
+function copyResult(id){copyValue(document.getElementById(id).textContent);}
 function speakText(){
  const textValue=document.getElementById('speechText').value.trim();
  if(!textValue){alert('Please enter some text first.');return;}
