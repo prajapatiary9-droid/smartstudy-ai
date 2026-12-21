@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://broken-resonance-6f05.prajapatiary9.workers.dev/sitemap.xml
