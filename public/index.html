@@ -84,6 +84,9 @@ footer{margin-top:50px;background:#17182b;color:#fff;padding:40px 0 22px}.foot-t
 <section id="ai-assistant"><div class="wrap"><div class="section-head"><div><div class="kicker">Your built-in assistant</div><h2>Meet Nexora AI</h2><p>One assistant built into Nexora — no jumping between other AI websites.</p></div><span class="badge">Nexora AI</span></div><div class="chat-shell"><div class="chat-head"><div class="chat-avatar">✦</div><div><strong>Nexora AI</strong><small>Ready to help · General assistant</small></div></div><div class="chat-messages" id="chatMessages" aria-live="polite"><div class="chat-message assistant">Hi! I’m Nexora AI. Ask me to explain something, brainstorm ideas, help with writing, or work through a question.</div></div><div class="chat-prompts"><button type="button" data-prompt="Explain a difficult topic in simple words.">Explain a topic</button><button type="button" data-prompt="Help me brainstorm some creative ideas.">Brainstorm ideas</button><button type="button" data-prompt="Help me write a clear, professional message.">Write something</button></div><form class="chat-form" id="chatForm"><textarea id="chatInput" maxlength="3000" placeholder="Message Nexora AI..." aria-label="Message Nexora AI" required></textarea><button id="chatSend" type="submit">Send ↑</button></form><div class="chat-note">Nexora AI uses Cloudflare Workers AI to generate replies. Avoid sharing passwords, private or sensitive information. AI can make mistakes; check important facts.</div></div></div></section><section id="workspace"><div class="wrap"><div class="section-head"><div><div class="kicker">No-install mini tools</div><h2>Your quick workspace</h2><p>These utilities run in your browser. Your input stays on this page unless a tool clearly opens an external service.</p></div></div>
 <div class="workspace">
 <div class="mini-panel" id="converter"><h3>Image format converter</h3><p>Convert an image to PNG, JPEG or WebP directly in this browser. Your file is not uploaded.</p><input class="field" id="convertImageFile" type="file" accept="image/*"><div class="row"><select class="field" id="imageFormat" aria-label="Output image format"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select><input class="field" id="convertQuality" type="number" min="10" max="100" value="85" aria-label="Quality percent"></div><button class="small-btn" id="convertImageBtn">Convert image</button><div class="result" id="convertImageResult" style="margin-top:10px">Choose an image to begin.</div><p class="muted" style="margin-top:12px">MP3 ↔ MP4 and other audio/video conversions need a dedicated media engine. They are not enabled yet, so this page will not pretend to convert them.</p></div>
+<div class="mini-panel" id="media-converter"><h3>Audio & video converter</h3><p>Convert files in your browser. The media engine downloads on first use (about 30–40 MB); large files may be slow.</p><input class="field" id="mediaFile" type="file" accept="audio/*,video/*"><select class="field" id="mediaFormat"><option value="mp3">MP3 audio</option><option value="mp4">MP4</option><option value="webm">WebM</option><option value="wav">WAV audio</option><option value="ogg">OGG audio</option><option value="gif">GIF animation</option></select><button class="small-btn" id="mediaConvertBtn">Load engine & convert</button><div class="result" id="mediaConvertStatus">Choose a file and output format.</div></div>
+<div class="mini-panel" id="background-remover"><h3>AI photo background remover</h3><p>Removes a photo background locally in your browser. The AI model downloads on first use.</p><input class="field" id="bgPhotoFile" type="file" accept="image/*"><button class="small-btn" id="bgPhotoBtn">Remove photo background</button><div class="result" id="bgPhotoStatus">Choose a photo to begin.</div></div>
+<div class="mini-panel" id="video-background"><h3>Video background remover</h3><p>Designed for a clearly visible person. Results depend on the scene and device; this is not guaranteed studio-quality output.</p><input class="field" id="bgVideoFile" type="file" accept="video/*"><button class="small-btn" id="bgVideoBtn">Remove video background</button><div class="result" id="bgVideoStatus">Choose a video to begin.</div></div>
 <div class="mini-panel" id="words"><h3>Word & character counter</h3><p>Live counts for your text.</p><textarea class="field" id="wordText" placeholder="Type or paste text here..."></textarea><div class="result" id="wordResult">0 words · 0 characters · 0 sentences</div></div>
 <div class="mini-panel" id="case"><h3>Text case converter</h3><p>Convert the text you enter.</p><textarea class="field" id="caseText" placeholder="Enter text..."></textarea><div class="row"><button class="small-btn" data-case="upper">UPPERCASE</button><button class="small-btn" data-case="lower">lowercase</button><button class="small-btn" data-case="title">Title Case</button></div></div>
 <div class="mini-panel" id="calc"><h3>Quick calculator</h3><p>Supports +, −, ×, ÷ and brackets.</p><input class="field" id="calcInput" inputmode="decimal" placeholder="Example: (125 + 75) / 2"><button class="small-btn" id="calcBtn">Calculate</button><div class="result" id="calcResult" style="margin-top:10px">Your result appears here.</div></div>
@@ -128,6 +131,88 @@ $('#wordText').addEventListener('input',()=>{const t=$('#wordText').value;const 
 $$('[data-case]').forEach(b=>b.addEventListener('click',()=>{const el=$('#caseText'),t=el.value;const mode=b.dataset.case;el.value=mode==='upper'?t.toUpperCase():mode==='lower'?t.toLowerCase():t.toLowerCase().replace(/(^|\s)\p{L}/gu,s=>s.toUpperCase())}));
 $('#calcBtn').addEventListener('click',()=>{const s=$('#calcInput').value.trim();if(!s){$('#calcResult').textContent='Enter a calculation first.';return}if(!/^[0-9+\-*/().%\s]+$/.test(s)){$('#calcResult').textContent='Only numbers and basic arithmetic operators are allowed.';return}try{const result=Function('"use strict";return ('+s+')')();$('#calcResult').textContent=Number.isFinite(result)?String(result):'Please enter a valid calculation.'}catch{$('#calcResult').textContent='Please check the calculation.'}});
 const factors={m:1,km:1000,cm:.01,mi:1609.344,ft:.3048};function convert(){const v=Number($('#unitValue').value),from=$('#unitFrom').value,to=$('#unitTo').value;if(!Number.isFinite(v)){$('#unitResult').textContent='Enter a valid number.';return}$('#unitResult').textContent=v+' '+from+' = '+Number((v*factors[from]/factors[to]).toPrecision(9))+' '+to}$('#unitBtn').addEventListener('click',convert);
+
+let ffmpegInstance=null;
+async function getFFmpeg(){
+ if(ffmpegInstance)return ffmpegInstance;
+ const status=$('#mediaConvertStatus');
+ status.textContent='Loading media engine (first download may take a while)…';
+ const {FFmpeg}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
+ const {toBlobURL}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/esm/index.js');
+ const ff=new FFmpeg();
+ ff.on('log',({message})=>{status.textContent=message.slice(-160)});
+ const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
+ await ff.load({coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});
+ ffmpegInstance=ff;return ff;
+}
+$('#mediaConvertBtn').addEventListener('click',async()=>{
+ const file=$('#mediaFile').files[0],status=$('#mediaConvertStatus'),btn=$('#mediaConvertBtn');
+ if(!file){toast('Choose an audio or video file first.');return}
+ if(file.size>150*1024*1024){status.textContent='Choose a file smaller than 150 MB for browser processing.';return}
+ btn.disabled=true;
+ try{
+  const ff=await getFFmpeg(),ext=(file.name.split('.').pop()||'input').toLowerCase().replace(/[^a-z0-9]/g,'')||'input';
+  const input='nexora_input.'+ext,format=$('#mediaFormat').value,out='nexora_output.'+format;
+  status.textContent='Preparing file…';await ff.writeFile(input,new Uint8Array(await file.arrayBuffer()));
+  let args;
+  if(format==='gif')args=['-i',input,'-vf','fps=12,scale=640:-1:flags=lanczos','-loop','0',out];
+  else if(format==='mp4'&&file.type.startsWith('audio/'))args=['-i',input,'-vn','-c:a','aac','-b:a','192k',out];
+  else if(format==='mp3')args=['-i',input,'-vn','-codec:a','libmp3lame','-q:a','2',out];
+  else if(format==='wav')args=['-i',input,'-vn','-c:a','pcm_s16le',out];
+  else if(format==='ogg')args=['-i',input,'-vn','-c:a','libvorbis',out];
+  else args=['-i',input,'-c:v',format==='mp4'?'libx264':'libvpx-vp9','-c:a',format==='mp4'?'aac':'libopus',out];
+  status.textContent='Converting… keep this tab open.';
+  const code=await ff.exec(args);if(code!==0)throw Error('This input or output format is not supported.');
+  const data=await ff.readFile(out),mime={mp3:'audio/mpeg',mp4:'video/mp4',webm:'video/webm',wav:'audio/wav',ogg:'audio/ogg',gif:'image/gif'}[format];
+  const url=URL.createObjectURL(new Blob([data],{type:mime})),a=document.createElement('a');a.href=url;a.download='nexora-converted.'+format;a.textContent='Download converted file';
+  status.textContent='Conversion complete · '+(data.length/1048576).toFixed(2)+' MB · ';status.append(a);
+  try{await ff.deleteFile(input);await ff.deleteFile(out)}catch{}
+ }catch(e){status.textContent='Conversion failed: '+(e.message||'Try a smaller or different file.')}
+ finally{btn.disabled=false}
+});
+$('#bgPhotoBtn').addEventListener('click',async()=>{
+ const file=$('#bgPhotoFile').files[0],status=$('#bgPhotoStatus'),btn=$('#bgPhotoBtn');
+ if(!file){toast('Choose a photo first.');return}
+ if(!file.type.startsWith('image/')){status.textContent='Choose a valid image.';return}
+ btn.disabled=true;
+ try{
+  status.textContent='Loading AI background model…';
+  const {removeBackground}=await import('https://esm.sh/@imgly/background-removal@1.7.0');
+  status.textContent='Removing background on this device…';
+  const blob=await removeBackground(file,{output:{format:'image/png',quality:1}});
+  const url=URL.createObjectURL(blob),img=document.createElement('img');img.src=url;img.alt='Photo with background removed';img.style='display:block;max-width:100%;max-height:360px;margin-top:10px;border-radius:12px;background:#ddd';
+  const a=document.createElement('a');a.href=url;a.download='nexora-background-removed.png';a.textContent='Download transparent PNG';
+  status.textContent='Finished · ';status.append(a,img);
+ }catch(e){status.textContent='Background removal failed: '+(e.message||'Check connection and try again.')}
+ finally{btn.disabled=false}
+});
+$('#bgVideoBtn').addEventListener('click',async()=>{
+ const file=$('#bgVideoFile').files[0],status=$('#bgVideoStatus'),btn=$('#bgVideoBtn');
+ if(!file){toast('Choose a video first.');return}
+ if(file.size>60*1024*1024){status.textContent='Choose a video smaller than 60 MB.';return}
+ btn.disabled=true;let seg=null;
+ try{
+  status.textContent='Loading person-segmentation model…';
+  if(!window.SelfieSegmentation)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js';s.onload=resolve;s.onerror=()=>reject(Error('Could not load segmentation model.'));document.head.append(s)});
+  const video=document.createElement('video');video.muted=true;video.playsInline=true;video.src=URL.createObjectURL(file);
+  await new Promise((resolve,reject)=>{video.onloadedmetadata=resolve;video.onerror=()=>reject(Error('Video could not be opened.'))});
+  const canvas=document.createElement('canvas');canvas.width=Math.min(video.videoWidth,960);canvas.height=Math.round(canvas.width*video.videoHeight/video.videoWidth);
+  const ctx=canvas.getContext('2d');seg=new SelfieSegmentation({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/'+f});seg.setOptions({modelSelection:1});
+  seg.onResults(r=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(r.segmentationMask,0,0,canvas.width,canvas.height);ctx.globalCompositeOperation='source-in';ctx.drawImage(r.image,0,0,canvas.width,canvas.height);ctx.globalCompositeOperation='source-over'});
+  const stream=canvas.captureStream(20),mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';
+  if(!MediaRecorder.isTypeSupported(mime))throw Error('WebM recording is unavailable in this browser.');
+  const recorder=new MediaRecorder(stream,{mimeType:mime}),chunks=[];
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  const done=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(Error('Recording failed.'))});
+  await video.play();recorder.start(500);status.textContent='Processing frames… keep this tab open.';
+  while(!video.ended){await seg.send({image:video});await new Promise(r=>setTimeout(r,Math.max(1,1000/20)))}
+  recorder.stop();await done;stream.getTracks().forEach(t=>t.stop());await seg.close();seg=null;
+  const blob=new Blob(chunks,{type:'video/webm'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='nexora-bg-removed.webm';a.textContent='Download processed WebM video';
+  status.textContent='Processing complete · ';status.append(a);
+ }catch(e){status.textContent='Video background removal failed: '+(e.message||'This browser or device may not support it.')}
+ finally{if(seg)try{await seg.close()}catch{}btn.disabled=false}
+});
+
 function randomInt(max){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%max}
 $('#passBtn').addEventListener('click',()=>{let n=Number($('#passLength').value);if(!Number.isInteger(n)||n<8||n>40){toast('Choose a length from 8 to 40.');return}const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*+-_';let out='';for(let i=0;i<n;i++)out+=chars[randomInt(chars.length)];$('#passResult').textContent=out});
 $('#passCopy').addEventListener('click',async()=>{const t=$('#passResult').textContent;if(t==='Your password will appear here.')return;try{await navigator.clipboard.writeText(t);toast('Password copied')}catch{toast('Copy is not available in this browser')}});
