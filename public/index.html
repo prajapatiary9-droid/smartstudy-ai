@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartStudy AI - Your AI Study Assistant</title>
+<meta name="description" content="Discover useful AI tools for studying, writing, research and productivity.">
+<meta name="google-site-verification" content="WVEfDN6tlLkBoSpcjSxpco_942u_N6a5WlIzI1rXDJ4">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f7ff;color:#18213b}
+header{background:#172554;color:white;padding:22px 7%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.logo{font-size:23px;font-weight:bold}
+nav a{color:white;text-decoration:none;margin:8px}
+.hero{text-align:center;padding:65px 15px;background:linear-gradient(135deg,#172554,#5145cd);color:white}
+.hero h1{font-size:38px;margin:0 0 15px}
+.hero p{font-size:17px}
+button,.btn{background:#5145cd;color:white;border:0;padding:12px 18px;border-radius:9px;cursor:pointer;text-decoration:none}
+section{padding:35px 7%}
+h2{text-align:center}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:white;padding:20px;border-radius:14px;box-shadow:0 3px 15px #0000000d}
+.card a{color:#5145cd;font-weight:bold;text-decoration:none}
+input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccd2e2;border-radius:8px}
+footer{text-align:center;padding:25px;background:#172554;color:white}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">📚 SmartStudy AI</div>
+<nav>
+<a href="#tools">AI Tools</a>
+<a href="#utilities">Utilities</a>
+<a href="#about">About</a>
+<a href="#contact">Contact</a>
+</nav>
+</header>
+
+<div class="hero">
+<h1>Study Smarter with AI</h1>
+<p>Discover powerful AI tools for learning, writing and productivity.</p>
+<a class="btn" href="#tools">Explore Tools</a>
+</div>
+
+<section id="tools">
+<h2>Explore AI Tools</h2>
+<input id="search" placeholder="Search AI tools..." oninput="filterTools()">
+<div class="tools" id="toolList">
+<div class="card"><h3>ChatGPT</h3><p>AI assistant for learning and ideas.</p><a href="https://chatgpt.com/" target="_blank">Open Tool ↗</a></div>
+<div class="card"><h3>Google Gemini</h3><p>AI assistant for research and learning.</p><a href="https://gemini.google.com/" target="_blank">Open Tool ↗</a></div>
+<div class="card"><h3>Claude</h3><p>Help with writing and understanding topics.</p><a href="https://claude.ai/" target="_blank">Open Tool ↗</a></div>
+<div class="card"><h3>Perplexity</h3><p>AI-powered information search.</p><a href="https://www.perplexity.ai/" target="_blank">Open Tool ↗</a></div>
+<div class="card"><h3>Grammarly</h3><p>Improve your writing and grammar.</p><a href="https://www.grammarly.com/" target="_blank">Open Tool ↗</a></div>
+<div class="card"><h3>QuillBot</h3><p>Writing and paraphrasing assistance.</p><a href="https://quillbot.com/" target="_blank">Open Tool ↗</a></div>
+<div class="card"><h3>Canva</h3><p>Create presentations and designs.</p><a href="https://www.canva.com/" target="_blank">Open Tool ↗</a></div>
+<div class="card"><h3>Google Docs</h3><p>Write and edit documents online.</p><a href="https://docs.google.com/" target="_blank">Open Tool ↗</a></div>
+</div>
+</section>
+
+<section id="utilities">
+<h2>Free Study Utilities</h2>
+<div class="card">
+<h3>Word and Character Counter</h3>
+<textarea id="textInput" rows="5" placeholder="Enter or paste your text..." oninput="countWords()"></textarea>
+<p id="count">Words: 0 | Characters: 0</p>
+</div>
+<div class="card">
+<h3>Text Case Converter</h3>
+<textarea id="caseText" placeholder="Enter text to convert..."></textarea>
+<button onclick="convertCase('upper')">UPPERCASE</button>
+<button onclick="convertCase('lower')">lowercase</button>
+<button onclick="convertCase('title')">Title Case</button>
+</div>
+</section>
+
+<section id="about">
+<h2>About SmartStudy AI</h2>
+<div class="card">
+<p>SmartStudy AI helps students discover useful online AI tools and simple study utilities in one place. Our goal is to make learning easier and more productive.</p>
+</div>
+</section>
+
+<section id="contact">
+<h2>Contact</h2>
+<div class="card">
+<p>For questions or suggestions, contact the website owner through their chosen contact email.</p>
+</div>
+</section>
+
+<footer>
+<p>© 2026 SmartStudy AI. All rights reserved.</p>
+<p>Use AI tools responsibly and verify important information.</p>
+</footer>
+
+<script>
+function filterTools(){
+let q=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('#toolList .card').forEach(card=>{
+card.style.display=card.innerText.toLowerCase().includes(q)?'block':'none';
+});
+}
+function countWords(){
+let t=document.getElementById('textInput').value.trim();
+let words=t?t.split(/\s+/).length:0;
+document.getElementById('count').innerText='Words: '+words+' | Characters: '+document.getElementById('textInput').value.length;
+}
+function convertCase(type){
+let el=document.getElementById('caseText');
+let t=el.value;
+if(type==='upper')el.value=t.toUpperCase();
+if(type==='lower')el.value=t.toLowerCase();
+if(type==='title')el.value=t.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+}
+</script>
+</body>
+</html>
