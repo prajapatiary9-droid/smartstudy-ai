@@ -4,7 +4,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#6759e8">
+<meta name="theme-color" content="#5b55df">
+<meta name="description" content="SmartStudy AI brings together free, simple browser tools for calculations, text, images, QR codes and everyday tasks.">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="SmartStudy AI — Free Everyday Tools">
+<meta property="og:description" content="A simple workspace of useful free tools. No sign-up required.">
+<meta property="og:type" content="website">
 <title>SmartStudy AI — All-in-One Tools</title>
 <style>
 :root{color-scheme:light;--bg:#f5f7ff;--card:#fff;--text:#20243a;--muted:#70758c;--primary:#5b55df;--border:#e6e9f2;--soft:#efefff;--shadow:0 12px 34px rgba(36,42,90,.07)}
@@ -348,32 +353,21 @@ function applyTheme(theme){
  const root=document.documentElement;
  root.dataset.theme=theme;
  const button=document.getElementById('themeButton');
- if(button)button.textContent=theme==='dark'?'☀ Light mode':'☾ Dark mode';
+ if(button){
+  button.textContent=theme==='dark'?'☀ Light mode':'☾ Dark mode';
+  button.setAttribute('aria-label',theme==='dark'?'Switch to light theme':'Switch to dark theme');
+ }
  try{localStorage.setItem('smartstudy-theme',theme);}catch(e){}
 }
-function toggleTheme(){applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');}
-function loadTheme(){let saved='light';try{saved=localStorage.getItem('smartstudy-theme')||'light';}catch(e){}applyTheme(saved==='dark'?'dark':'light');}
 function toggleTheme(){
- const root=document.documentElement;
- const dark=root.dataset.theme!=='dark';
- root.dataset.theme=dark?'dark':'light';
- if(dark){
-  root.style.setProperty('--bg','#151624');
-  root.style.setProperty('--card','#222437');
-  root.style.setProperty('--text','#f4f4fb');
-  root.style.setProperty('--muted','#b0b2c4');
-  root.style.setProperty('--border','#383a50');
-  root.style.setProperty('--soft','#34304f');
- }else{
-  root.style.setProperty('--bg','#f6f7fc');
-  root.style.setProperty('--card','#fff');
-  root.style.setProperty('--text','#202238');
-  root.style.setProperty('--muted','#777b91');
-  root.style.setProperty('--border','#e8e9f1');
-  root.style.setProperty('--soft','#f0efff');
- }
+ applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 }
-document.getElementById("year").textContent=new Date().getFullYear();
+function loadTheme(){
+ let saved='light';
+ try{saved=localStorage.getItem('smartstudy-theme')||'light';}catch(e){}
+ applyTheme(saved==='dark'?'dark':'light');
+}
+document.getElementById('year').textContent=new Date().getFullYear();
 loadTheme();
 </script>
 </body>
