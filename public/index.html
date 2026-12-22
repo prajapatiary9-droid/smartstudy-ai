@@ -113,10 +113,10 @@ function doSearch(){query=$('#searchInput').value.trim().toLowerCase();activeFil
 $('#searchBtn').addEventListener('click',doSearch);$('#searchInput').addEventListener('input',()=>{query=$('#searchInput').value.trim().toLowerCase();activeFilter='All';$('.filter').forEach(x=>x.classList.toggle('active',x.dataset.filter==='All'));render()});$('#searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doSearch()}});
 $$('[data-fav]').forEach(b=>{const key='nexora-fav-'+b.dataset.fav;const paint=()=>{const yes=localStorage.getItem(key)==='1';b.textContent=yes?'★':'☆';b.classList.toggle('saved',yes)};paint();b.addEventListener('click',()=>{localStorage.setItem(key,localStorage.getItem(key)==='1'?'0':'1');paint();if(activeFilter==='Saved')render()})});
 $$('[data-open]').forEach(a=>a.addEventListener('click',()=>{const target=document.getElementById(a.dataset.open);if(target)setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'center'}),80)}));
-$('#wordText').addEventListener('input',()=>{const t=$('#wordText').value;const words=t.trim()?t.trim().split(/\s+/u).length:0;const sentences=(t.match(/[.!?]+(?=\s|$)/g)||[]).length;$('#wordResult').textContent=words+' words · '+t.length+' characters · '+sentences+' sentences'});
-$$('[data-case]').forEach(b=>b.addEventListener('click',()=>{const el=$('#caseText'),t=el.value;const mode=b.dataset.case;el.value=mode==='upper'?t.toUpperCase():mode==='lower'?t.toLowerCase():t.toLowerCase().replace(/(^|\s)\p{L}/gu,s=>s.toUpperCase())}));
-$('#calcBtn').addEventListener('click',()=>{const s=$('#calcInput').value.trim();if(!s){$('#calcResult').textContent='Enter a calculation first.';return}if(!/^[0-9+\-*/().%\s]+$/.test(s)){$('#calcResult').textContent='Only numbers and basic arithmetic operators are allowed.';return}try{const result=Function('"use strict";return ('+s+')')();$('#calcResult').textContent=Number.isFinite(result)?String(result):'Please enter a valid calculation.'}catch{$('#calcResult').textContent='Please check the calculation.'}});
-const factors={m:1,km:1000,cm:.01,mi:1609.344,ft:.3048};function convert(){const v=Number($('#unitValue').value),from=$('#unitFrom').value,to=$('#unitTo').value;if(!Number.isFinite(v)){$('#unitResult').textContent='Enter a valid number.';return}$('#unitResult').textContent=v+' '+from+' = '+Number((v*factors[from]/factors[to]).toPrecision(9))+' '+to}$('#unitBtn').addEventListener('click',convert);
+
+
+
+
 
 let ffmpegInstance=null;
 async function getFFmpeg(){
