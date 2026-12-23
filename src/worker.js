@@ -32,7 +32,7 @@ export default {
         const cache = caches.default;
         const rateKey = new Request("https://nexora-feedback-rate-limit.invalid/" + encodeURIComponent(ip));
         if (await cache.match(rateKey)) return Response.json({ error: "Please wait a little before sending another message." }, { status: 429 });
-        await cache.put(rateKey, new Response("1", { headers: { "Cache-Control": "max-age=45" } }));
+        await cache.put(rateKey, new Response("1", { headers: { "Cache-Control": "max-age=60" } }));
         const delivery = await fetch(env.FEEDBACK_ENDPOINT, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
