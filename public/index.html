@@ -106,7 +106,8 @@ footer{margin-top:50px;background:#17182b;color:#fff;padding:40px 0 22px}.foot-t
 <script>
 (()=>{'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const storageGet=k=>{try{return localStorage.getItem(k)}catch{return null}},storageSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};\nconst toast=(msg)=>{const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)};
+const storageGet=k=>{try{return localStorage.getItem(k)}catch{return null}},storageSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const toast=(msg)=>{const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)};
 $('#year').textContent=new Date().getFullYear();
 $('#feedbackStarted').value=String(Date.now());$('#feedbackForm').addEventListener('submit',async e=>{e.preventDefault();const message=$('#feedbackMessage').value.trim(),status=$('#feedbackStatus'),button=$('#feedbackSubmit');if(!message){status.textContent='Please write your feedback first.';return}if($('#feedbackWebsite').value){status.textContent='Thanks.';return}button.disabled=true;status.textContent='Sending feedback…';try{const res=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:$('#feedbackType').value,rating:Number($('#feedbackRating').value),message,website:$('#feedbackWebsite').value,startedAt:Number($('#feedbackStarted').value)})});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'Feedback could not be sent. Please try again later.');status.textContent='Thank you! Your feedback has been sent.';$('#feedbackMessage').value='';$('#feedbackStarted').value=String(Date.now())}catch(err){status.textContent=err.message||'Feedback could not be sent. Please try again.'}finally{button.disabled=false}});
 
