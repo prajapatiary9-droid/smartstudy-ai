@@ -55,7 +55,7 @@ async function videoToWebm(file){
   const types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'],mime=types.find(t=>MediaRecorder.isTypeSupported(t));
   if(!mime)throw Error('This browser cannot encode WebM video.');
   const chunks=[];recorder=new MediaRecorder(stream,{mimeType:mime});
-  const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(Error('The browser stopped recording unexpectedly.'));});
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(Error('The browser stopped recording unexpectedly.'));});
   const draw=()=>{if(video.readyState>=2)ctx.drawImage(video,0,0,canvas.width,canvas.height);if(!video.ended)raf=requestAnimationFrame(draw)};
   recorder.start(1000);if(ctxAudio)await ctxAudio.resume();await video.play();draw();
   progressTimer=setInterval(()=>progress(5+90*(video.currentTime/Math.max(1,video.duration))),250);
